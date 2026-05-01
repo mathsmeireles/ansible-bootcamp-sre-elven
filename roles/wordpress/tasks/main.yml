@@ -1,0 +1,47 @@
+---
+  - name: instalação nginx e php para o funcionamento do wordpress
+    apt:
+      pkg:
+      - nginx
+      - unzip
+      - php8.3-zip
+      - php-imagick
+      - php8.3-curl
+      - php8.3-fpm
+      - php8.3-mbstring
+      - php8.3-cli
+      - php8.3-bcmath
+      - php8.3-xml
+      - php8.3-mysql
+      - php8.3-common
+      - php8.3-gd
+      - php-json
+      update_cache: yes
+  
+  - name: configuração do vhost nginx
+    template:
+      src: vhost.nginx.conf.j2
+      dest: /etc/nginx/sites-enabled/default 
+  
+  - name : download do projeto wordpress e descompactação
+    ansible.builtin.unarchive:
+      src: https://wordpress.org/latest.zip
+      dest: /var/www/html
+      remote_src: yes
+
+  - name: criação do arquivo wp-config
+    template:
+      src: wp-config.php.j2
+      dest: /var/www/html/wordpress/wp-config.php
+  
+  - name: alteração de permissão da pasta /var/www/html/wordpress
+    ansible.builtin.file:
+      path: /var/www/html/wordpress
+      owner: www-data
+      group: www-data
+      mode: '0755' 
+
+  - name: restarted nginx
+    service:
+      name: nginx
+      state: restarted

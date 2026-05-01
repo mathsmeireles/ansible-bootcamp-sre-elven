@@ -1,0 +1,9 @@
+---
+  - name: instalação wordpress
+    hosts: localhost
+    vars_files:
+      - vars/mysql_login.yml
+    become: yes
+    roles:
+      - mysql-server
+      - wordpress  
